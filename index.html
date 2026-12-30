@@ -168,6 +168,8 @@ function Best(){
 }
 function App(){
   const [ctx,setCtx]=useState('cap'),[src,setSrc]=useState('all'),[niche,setNiche]=useState(true);
+  // Wowhead's script adds the item icons; rows drawn after a filter change need it run again.
+  React.useEffect(()=>{const p=window.$WowheadPower;if(p&&p.refreshLinks)p.refreshLinks();});
   return h('div',{className:'wrap'},
     h('h1',null,'Fury Warrior Best in Slot (BiS) gear: pre-raid vs Onyxia, Hyjal Summit, Barrow Deeps'),
     h('p',{className:'sub'},(()=>{
@@ -186,7 +188,7 @@ function App(){
 }
 ReactDOM.createRoot(document.getElementById('root')).render(h(App));
 </script>
-<script>var whTooltips={colorLinks:false,iconizeLinks:false,renameLinks:false};</script>
+<script>var whTooltips={colorLinks:false,iconizeLinks:true,renameLinks:false,iconSize:'small'};</script>
 <script src="https://wow.zamimg.com/js/tooltips.js"></script>
 </body>
 </html>
