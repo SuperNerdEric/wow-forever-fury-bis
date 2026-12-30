@@ -74,8 +74,9 @@ function visibleRows(slot,ctx,src,niche){
   const rk=r=>(r.sc?r.d>best:top.has(r.id))?'BiS':rankOf(Math.max(best-r.d,0.001),DATA.thresholds);
   return rows.map(r=>({...r,rank:rk(r),vsPre:r.d-preBest,w:Math.max(0,r.d-lo)/max*100}));
 }
-// Opens this page's exact setup (talents 30303213102-050530035122100231, pre-raid gear, buffs, encounter) in the web sim.
-const SIM_SETUP='https://wowsims.com/forever/warrior/dps/#eJzEjb2LE1EUxee8eZm5XnR3dg3y3ELWLSSIwpsZArtYzNut1m7Rxs6NYDCFYGEgjeBHkyLGQgwmhQqxCiYo2sRKxEIbmWoUwRg/UAvBgNgIgswQ/4Swv+Kee8/lcHiPwjK2cQ4XcA9YtJYagqSHpUvs0PiM+rmXHXpcU28dlvSxD3bpTuypX8fYpRdP5tXnOXaofla9T/VNVV3Ls6SbsccOJdU07dLw+YL6MMeSbsceS/rbAkt6NADbdP08uzQZQP1I49+cVCV1b2HliPdp5BW+3MXq69/zW0kTp5ImOtjdOtktPSglhXfrw9M9iEZljKuVDUnw8FQcCHWow8APfR0c1UVdDLUOi34Q+FoHof9SyFiI76KFK7aVsWYe2rmJPRI9sY/zvEj2gpVx3CgUoP9g5Ya9KzWsy2Uz/eXN/k475VV0sJyRRMFXsRwdfiasHeGi+b/NlEP9mfesZfPEfbM+Ncw26kAb2WGNo83cBmuswmATW6jl/g0AnFRgOw==';
+// The 18/33/0 build in Wowhead's Forever talent calculator. 'vohgvt' is the calculator's own prefix; the digits are the
+// sim's talent string (arms-fury) and '_t0' is Talented perk rank 0.
+const SPEC_URL='https://www.wowhead.com/forever/talent-calc/warrior/vohgvt30303213102-050530035122100231_t0';
 const SIM_COMMIT='3fd705908944babc0a80ac5761bb7580ad1b6520';
 const BOSSES={"Onyxia":[["Onyxia","Dragonkin"]],"Hyjal Summit":[["Bandalar","Humanoids"],["Ancient of Decay","Elementals"],["Vaelorian","Humanoids","Time-Lost Battalion"],["Basaltus","Giants","Time-Lost Battalion"],["Astraea","Dragonkin","Time-Lost Battalion"],["Sylvestris Dusksong","Humanoids"],["Old Gloomlurker","Elementals"],["Gharalis the Abyssal","Undead"],["Kathris the Haunted","Undead"],["Elder Minderel","Humanoids"],["Anara Chillwind","Humanoids"],["Tracker Stillwind","Humanoids"],["Council of Thorns","Humanoids"],["The Wild King","Humanoids"],["Nythus the Dreambound","Dragonkin"]],"Barrow Deeps":[["Chillhowl","Beasts"],["Khalith the Dreadspinner","Beasts"],["Elder Tangleclaw","Humanoids"],["Well of Sorrow","Elementals"],["Amethrax","Giants"],["Del'lynar Songwood","Humanoids"],["Ravus","Demons"],["Darlissa","Demons"],["Sonya Darkhallow","Humanoids"],["Umbrinoth","Demons"]]};
 const MOBTYPES=['Beasts','Demons','Dragonkin','Elementals','Giants','Humanoids','Undead','Mechanicals'];
@@ -170,9 +171,9 @@ function App(){
   return h('div',{className:'wrap'},
     h('h1',null,'Fury Warrior Best in Slot (BiS) gear: pre-raid vs Onyxia, Hyjal Summit, Barrow Deeps'),
     h('p',{className:'sub'},(()=>{
-      const links=[['18/33/0 Fury',SIM_SETUP],['wowsims/forever','https://github.com/wowsims/forever'],[SIM_COMMIT.slice(0,7),'https://github.com/wowsims/forever/commit/'+SIM_COMMIT]];
+      const links=[['18/33/0 Fury',SPEC_URL],['wowsims/forever','https://github.com/wowsims/forever'],[SIM_COMMIT.slice(0,7),'https://github.com/wowsims/forever/commit/'+SIM_COMMIT]];
       let parts=[DATA.meta.line];
-      links.forEach(([t,u],i)=>{parts=parts.flatMap(x=>{if(typeof x!=='string'||!x.includes(t))return [x];const j=x.indexOf(t);return [x.slice(0,j),h('a',{key:i,href:u,target:'_blank',rel:'noopener',title:u===SIM_SETUP?'Opens this setup in the wowsims web sim: press Import there, then see the Talents tab':undefined},t),x.slice(j+t.length)];});});
+      links.forEach(([t,u],i)=>{parts=parts.flatMap(x=>{if(typeof x!=='string'||!x.includes(t))return [x];const j=x.indexOf(t);return [x.slice(0,j),h('a',{key:i,href:u,target:'_blank',rel:'noopener'},t),x.slice(j+t.length)];});});
       return parts;})()),
     h('div',{className:'bar'},
       h('div',{className:'grp'},h('span',null,'Hit'),h(Seg,{value:ctx,set:setCtx,opts:[['cap','Already capped'],['under','Still need hit']]})),
