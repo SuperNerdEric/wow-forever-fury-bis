@@ -74,11 +74,30 @@ function visibleRows(slot,ctx,src,niche){
 }
 const BOSSES={"Onyxia":[["Onyxia","Dragonkin"]],"Hyjal Summit":[["Bandalar","Humanoids"],["Ancient of Decay","Elementals"],["Vaelorian","Humanoids","Time-Lost Battalion"],["Basaltus","Giants","Time-Lost Battalion"],["Astraea","Dragonkin","Time-Lost Battalion"],["Sylvestris Dusksong","Humanoids"],["Old Gloomlurker","Elementals"],["Gharalis the Abyssal","Undead"],["Kathris the Haunted","Undead"],["Elder Minderel","Humanoids"],["Anara Chillwind","Humanoids"],["Tracker Stillwind","Humanoids"],["Council of Thorns","Humanoids"],["The Wild King","Humanoids"],["Nythus the Dreambound","Dragonkin"]],"Barrow Deeps":[["Chillhowl","Beasts"],["Khalith the Dreadspinner","Beasts"],["Elder Tangleclaw","Humanoids"],["Well of Sorrow","Elementals"],["Amethrax","Giants"],["Del'lynar Songwood","Humanoids"],["Ravus","Demons"],["Darlissa","Demons"],["Sonya Darkhallow","Humanoids"],["Umbrinoth","Demons"]]};
 const MOBTYPES=['Beasts','Demons','Dragonkin','Elementals','Giants','Humanoids','Undead','Mechanicals'];
-function tipFor(r){
-  if(MOBTYPES.includes(r.sc)){
-    const groups=Object.entries(BOSSES).map(([raid,bs])=>({raid,bosses:bs.filter(b=>b[1]===r.sc)})).filter(g=>g.bosses.length);
-    return {title:r.sc,groups};
+const FAMBOSSES={Winged:[['Barrow Deeps','Umbrinoth']]};
+// One effect can name two target types ("Dragonkin and Winged"). Those come from the sims as two rows with the
+// same result, so they are shown as one row tagged with both.
+function mergeNiche(rows){
+  const out=[];
+  for(const r of rows){
+    const m=r.sc&&out.find(o=>o.sc&&o.id===r.id&&Object.keys(r.v).every(k=>Math.abs(o.v[k]-r.v[k])<3));
+    if(!m){out.push({...r,parts:r.sc?[r.sc]:[]});continue;}
+    m.parts.push(r.sc);
+    m.parts.sort((x,y)=>MOBTYPES.includes(y)-MOBTYPES.includes(x));
+    m.sc=m.parts.join(' / ');delete m.scNote;
   }
+  return out;
+}
+DATA.slots.forEach(s=>{s.rows=mergeNiche(s.rows);});
+function tipFor(r){
+  const groups=[];
+  const add=(raid,name,grp)=>{let g=groups.find(x=>x.raid===raid);if(!g){g={raid,bosses:[]};groups.push(g);}if(!g.bosses.some(b=>b[0]===name))g.bosses.push([name,'',grp]);};
+  let known=false;
+  for(const p of r.parts||[]){
+    if(MOBTYPES.includes(p)){known=true;Object.entries(BOSSES).forEach(([raid,bs])=>bs.filter(b=>b[1]===p).forEach(b=>add(raid,b[0],b[2])));}
+    if(FAMBOSSES[p]){known=true;FAMBOSSES[p].forEach(([raid,name])=>add(raid,name));}
+  }
+  if(known){const order=Object.keys(BOSSES);groups.sort((x,y)=>order.indexOf(x.raid)-order.indexOf(y.raid));return {title:r.sc,groups};}
   if(r.scNote) return {title:r.sc,text:r.scNote};
   return null;
 }
@@ -107,7 +126,7 @@ function Slot({slot,ctx,src,niche}){
       h('tbody',null,rows.map(r=>h('tr',{key:r.id+'|'+(r.sc||'')},
         h('td',null,h('span',{className:'rank r-'+r.rank},r.rank==='Option'?'-':r.rank)),
         h('td',null,h('a',{className:'item q'+r.q,href:ITEM_URL+r.id,target:'_blank',rel:'noopener'},r.name),
-          r.sc&&h('span',{className:'tag niche',onMouseEnter:e=>{const t=tipFor(r);if(t)setTip({...t,x:e.clientX,y:e.clientY});},onMouseLeave:()=>setTip(null)},r.sc+(r.scNote&&!MOBTYPES.includes(r.sc)?' · '+r.scNote:'')),
+          r.sc&&h('span',{className:'tag niche',onMouseEnter:e=>{const t=tipFor(r);if(t)setTip({...t,x:e.clientX,y:e.clientY});},onMouseLeave:()=>setTip(null)},r.sc+(r.scNote&&!(r.parts||[]).some(p=>MOBTYPES.includes(p)||FAMBOSSES[p])?' · '+r.scNote:'')),
           r.set&&h('span',{className:'tag set',title:'Set bonus not included; see Set bonuses'},r.set)),
         h('td',{className:'src hide-s'},r.src),
         h('td',{className:'n barcell'},h('i',{style:{width:r.w+'%'}}),h('b',null,fmt(r.d,twoh))),
