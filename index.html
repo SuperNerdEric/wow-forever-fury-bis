@@ -12,6 +12,7 @@ body{margin:0;background:var(--bg);color:var(--text);font:14px/1.4 system-ui,-ap
 h1{font-size:20px;margin:0 0 4px;color:var(--acc)}
 h2{font-size:15px;margin:0;font-weight:600}
 .sub{color:var(--dim);font-size:12.5px;margin:0 0 14px}
+.sub a{color:#b9c0cb;text-decoration:underline;text-decoration-color:#4a505a}.sub a:hover{color:#fff}
 .bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:14px;align-items:center}
 .grp{display:flex;align-items:center;gap:6px}
 .grp>span{color:var(--dim);font-size:12px}
@@ -72,6 +73,8 @@ function visibleRows(slot,ctx,src,niche){
   const rk=r=>(r.sc?r.d>best:top.has(r.id))?'BiS':rankOf(Math.max(best-r.d,0.001),DATA.thresholds);
   return rows.map(r=>({...r,rank:rk(r),vsPre:r.d-preBest,w:Math.max(0,r.d-lo)/max*100}));
 }
+const TALENTS='30303213102-050530035122100231';
+const SIM_COMMIT='3fd705908944babc0a80ac5761bb7580ad1b6520';
 const BOSSES={"Onyxia":[["Onyxia","Dragonkin"]],"Hyjal Summit":[["Bandalar","Humanoids"],["Ancient of Decay","Elementals"],["Vaelorian","Humanoids","Time-Lost Battalion"],["Basaltus","Giants","Time-Lost Battalion"],["Astraea","Dragonkin","Time-Lost Battalion"],["Sylvestris Dusksong","Humanoids"],["Old Gloomlurker","Elementals"],["Gharalis the Abyssal","Undead"],["Kathris the Haunted","Undead"],["Elder Minderel","Humanoids"],["Anara Chillwind","Humanoids"],["Tracker Stillwind","Humanoids"],["Council of Thorns","Humanoids"],["The Wild King","Humanoids"],["Nythus the Dreambound","Dragonkin"]],"Barrow Deeps":[["Chillhowl","Beasts"],["Khalith the Dreadspinner","Beasts"],["Elder Tangleclaw","Humanoids"],["Well of Sorrow","Elementals"],["Amethrax","Giants"],["Del'lynar Songwood","Humanoids"],["Ravus","Demons"],["Darlissa","Demons"],["Sonya Darkhallow","Humanoids"],["Umbrinoth","Demons"]]};
 const MOBTYPES=['Beasts','Demons','Dragonkin','Elementals','Giants','Humanoids','Undead','Mechanicals'];
 const FAMBOSSES={Winged:[['Barrow Deeps','Umbrinoth']]};
@@ -164,7 +167,11 @@ function App(){
   const [ctx,setCtx]=useState('cap'),[src,setSrc]=useState('all'),[niche,setNiche]=useState(true);
   return h('div',{className:'wrap'},
     h('h1',null,'Fury Warrior gear: pre-raid vs Onyxia, Hyjal Summit, Barrow Deeps'),
-    h('p',{className:'sub'},DATA.meta.line),
+    h('p',{className:'sub'},(()=>{
+      const links=[['18/33/0 Fury','https://www.wowhead.com/forever/talent-calc/warrior/'+TALENTS],['wowsims/forever','https://github.com/wowsims/forever'],[SIM_COMMIT.slice(0,7),'https://github.com/wowsims/forever/commit/'+SIM_COMMIT]];
+      let parts=[DATA.meta.line];
+      links.forEach(([t,u],i)=>{parts=parts.flatMap(x=>{if(typeof x!=='string'||!x.includes(t))return [x];const j=x.indexOf(t);return [x.slice(0,j),h('a',{key:i,href:u,target:'_blank',rel:'noopener'},t),x.slice(j+t.length)];});});
+      return parts;})()),
     h('div',{className:'bar'},
       h('div',{className:'grp'},h('span',null,'Hit'),h(Seg,{value:ctx,set:setCtx,opts:[['cap','Already capped'],['under','Still need hit']]})),
       h('div',{className:'grp'},h('span',null,'Show'),h(Seg,{value:src,set:setSrc,opts:[['all','All'],['pre','Pre-raid'],['ony','+ Onyxia'],['hyjal','+ Hyjal'],['bd','+ Barrow Deeps']]})),
