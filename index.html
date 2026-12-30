@@ -44,7 +44,7 @@ a.item{text-decoration:none;font-weight:600}a.item:hover{text-decoration:underli
 .note{color:var(--dim);font-size:12.5px;margin:6px 0 0}
 .notes{color:var(--dim);font-size:12.5px;margin-top:30px;border-top:1px solid var(--line);padding-top:12px}
 .notes li{margin:3px 0}
-.tip{position:fixed;z-index:20;max-width:320px;background:#0c0d0f;border:1px solid #6b5a2a;border-radius:6px;padding:8px 10px;font-size:12.5px;line-height:1.45;color:var(--text);pointer-events:none;box-shadow:0 4px 14px #000a}.tip-h{color:#e5c66a;font-weight:700;margin-bottom:3px}.tip b{color:#b9c0cb;font-weight:600}.tag.niche{cursor:help}
+.tip{position:fixed;z-index:20;width:max-content;max-width:360px;background:#0c0d0f;border:1px solid #6b5a2a;border-radius:6px;padding:9px 12px;font-size:12.5px;line-height:1.5;color:var(--text);pointer-events:none;box-shadow:0 4px 14px #000a}.tip-h{color:#e5c66a;font-weight:700;font-size:13px}.tip-g{margin-top:7px;padding-top:6px;border-top:1px solid #262a30}.tip-r{display:flex;justify-content:space-between;gap:16px;font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--dim);font-weight:600;margin-bottom:2px}.tip-l.two{display:grid;grid-template-columns:1fr 1fr;column-gap:18px}.tip-sub{color:var(--dim);font-size:11px}.tag.niche{cursor:help}
 @media(max-width:700px){.hide-s{display:none}td,th{padding:5px 6px}}
 </style>
 </head>
@@ -72,22 +72,27 @@ function visibleRows(slot,ctx,src,niche){
   const rk=r=>(r.sc?r.d>best:top.has(r.id))?'BiS':rankOf(Math.max(best-r.d,0.001),DATA.thresholds);
   return rows.map(r=>({...r,rank:rk(r),vsPre:r.d-preBest,w:Math.max(0,r.d-lo)/max*100}));
 }
-const BOSSES={"Onyxia":[["Onyxia","Dragonkin"]],"Hyjal Summit":[["Bandalar","Humanoids"],["Ancient of Decay","Elementals"],["Vaelorian (Time-Lost Battalion)","Humanoids"],["Basaltus (Time-Lost Battalion)","Giants"],["Astraea (Time-Lost Battalion)","Dragonkin"],["Sylvestris Dusksong","Humanoids"],["Old Gloomlurker","Elementals"],["Gharalis the Abyssal","Undead"],["Kathris the Haunted","Undead"],["Elder Minderel","Humanoids"],["Anara Chillwind","Humanoids"],["Tracker Stillwind","Humanoids"],["Council of Thorns (all four)","Humanoids"],["The Wild King","Humanoids"],["Nythus the Dreambound","Dragonkin"]],"Barrow Deeps":[["Chillhowl","Beasts"],["Khalith the Dreadspinner","Beasts"],["Elder Tangleclaw","Humanoids"],["Well of Sorrow","Elementals"],["Amethrax","Giants"],["Del'lynar Songwood","Humanoids"],["Ravus","Demons"],["Darlissa","Demons"],["Sonya Darkhallow","Humanoids"],["Umbrinoth","Demons"]]};
+const BOSSES={"Onyxia":[["Onyxia","Dragonkin"]],"Hyjal Summit":[["Bandalar","Humanoids"],["Ancient of Decay","Elementals"],["Vaelorian","Humanoids","Time-Lost Battalion"],["Basaltus","Giants","Time-Lost Battalion"],["Astraea","Dragonkin","Time-Lost Battalion"],["Sylvestris Dusksong","Humanoids"],["Old Gloomlurker","Elementals"],["Gharalis the Abyssal","Undead"],["Kathris the Haunted","Undead"],["Elder Minderel","Humanoids"],["Anara Chillwind","Humanoids"],["Tracker Stillwind","Humanoids"],["Council of Thorns","Humanoids"],["The Wild King","Humanoids"],["Nythus the Dreambound","Dragonkin"]],"Barrow Deeps":[["Chillhowl","Beasts"],["Khalith the Dreadspinner","Beasts"],["Elder Tangleclaw","Humanoids"],["Well of Sorrow","Elementals"],["Amethrax","Giants"],["Del'lynar Songwood","Humanoids"],["Ravus","Demons"],["Darlissa","Demons"],["Sonya Darkhallow","Humanoids"],["Umbrinoth","Demons"]]};
 const MOBTYPES=['Beasts','Demons','Dragonkin','Elementals','Giants','Humanoids','Undead','Mechanicals'];
 function tipFor(r){
   if(MOBTYPES.includes(r.sc)){
-    const lines=Object.entries(BOSSES).map(([raid,bs])=>[raid,bs.filter(b=>b[1]===r.sc).map(b=>b[0])]).filter(x=>x[1].length);
-    return {title:r.sc+' bosses',lines:lines.length?lines:[['','None in Onyxia, Hyjal Summit or Barrow Deeps']]};
+    const groups=Object.entries(BOSSES).map(([raid,bs])=>({raid,bosses:bs.filter(b=>b[1]===r.sc)})).filter(g=>g.bosses.length);
+    return {title:r.sc,groups};
   }
-  if(r.scNote) return {title:r.sc,lines:[['Applies in',r.scNote]]};
+  if(r.scNote) return {title:r.sc,text:r.scNote};
   return null;
 }
 let setTip=()=>{};
 function Tip(){
   const [t,st]=useState(null); setTip=st;
   if(!t) return null;
-  return h('div',{className:'tip',style:{left:Math.min(t.x,window.innerWidth-340)+'px',top:(t.y+14)+'px'}},
-    h('div',{className:'tip-h'},t.title),t.lines.map((l,i)=>h('div',{key:i},l[0]&&h('b',null,l[0]+': '),Array.isArray(l[1])?l[1].join(', '):l[1])));
+  return h('div',{className:'tip',style:Object.assign({left:Math.max(8,Math.min(t.x,window.innerWidth-380))+'px'},t.y>window.innerHeight-280?{bottom:(window.innerHeight-t.y+10)+'px'}:{top:(t.y+14)+'px'})},
+    h('div',{className:'tip-h'},t.title),
+    t.text&&h('div',null,t.text),
+    t.groups&&!t.groups.length&&h('div',{className:'tip-sub'},'No bosses of this type in these raids'),
+    t.groups&&t.groups.map(g=>h('div',{key:g.raid,className:'tip-g'},
+      h('div',{className:'tip-r'},g.raid,h('span',null,g.bosses.length)),
+      h('div',{className:'tip-l'+(g.bosses.length>3?' two':'')},g.bosses.map(b=>h('div',{key:b[0]},b[0],b[2]&&h('span',{className:'tip-sub'},' '+b[2])))))));
 }
 function Slot({slot,ctx,src,niche}){
   const rows=visibleRows(slot,ctx,src,niche);
