@@ -150,7 +150,7 @@ function Slot({slot,ctx,src,niche}){
         h('td',null,h('a',{className:'item q'+r.q,href:ITEM_URL+r.id,target:'_blank',rel:'noopener'},r.name),
           r.sc&&h('span',{className:'tag niche',onMouseEnter:e=>{const t=tipFor(r);if(t)setTip({...t,x:e.clientX,y:e.clientY});},onMouseLeave:()=>setTip(null)},r.sc+(r.scNote&&!(r.parts||[]).some(p=>MOBTYPES.includes(p)||FAMBOSSES[p])?' · '+r.scNote:'')),
           r.set&&h('span',{className:'tag set',onMouseEnter:e=>{const t=setTipFor(r.set,ctx);if(t)setTip({...t,x:e.clientX,y:e.clientY});},onMouseLeave:()=>setTip(null)},r.set)),
-        h('td',{className:'src hide-s'},r.src),
+        h('td',{className:'src hide-s'},r.src.replace(/^(.+): \1(?= |$)/,'$1')),
         h('td',{className:'n barcell'},h('i',{style:{width:r.w+'%'}}),h('b',null,fmt(r.d,twoh))),
         h('td',{className:'n '+cls(r.vsPre)},fmt(r.vsPre,true)),
         h('td',{className:'n src hide-s'},r.hit?r.hit.toFixed(1)+'%':''))))),
