@@ -60,7 +60,7 @@ const cls=x=>Math.abs(x)<0.05?'zero':x>0?'pos':'neg';
 function Seg({value,set,opts}){return h('div',{className:'seg'},opts.map(([k,l])=>h('button',{key:k,className:value===k?'on':'',onClick:()=>set(k)},l)));}
 function rankOf(gap,T){return gap<=T[0]?'BiS':gap<=T[1]?'Great':gap<=T[2]?'Good':'Option';}
 function visibleRows(slot,ctx,src,niche){
-  const rows=slot.rows.filter(r=>(src==='all'||r.grp==='pre'||r.grp===src)&&(niche||!r.sc)).map(r=>({...r,d:r.v[ctx]})).sort((a,b)=>b.d-a.d);
+  const rows=slot.rows.filter(r=>(src==='all'||r.grp==='pre'||r.grp===src)&&(niche||!r.sc)&&(slot.key==='2h'||r.v[ctx]>0.05)).map(r=>({...r,d:r.v[ctx]})).sort((a,b)=>b.d-a.d);
   const k=slot.pair?1:0;
   const normal=rows.filter(r=>!r.sc);
   const best=normal.length?normal[Math.min(k,normal.length-1)].d:0;
