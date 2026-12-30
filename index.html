@@ -44,7 +44,7 @@ a.item{text-decoration:none;font-weight:600}a.item:hover{text-decoration:underli
 .note{color:var(--dim);font-size:12.5px;margin:6px 0 0}
 .notes{color:var(--dim);font-size:12.5px;margin-top:30px;border-top:1px solid var(--line);padding-top:12px}
 .notes li{margin:3px 0}
-.tip{position:fixed;z-index:20;width:max-content;max-width:360px;background:#0c0d0f;border:1px solid #6b5a2a;border-radius:6px;padding:9px 12px;font-size:12.5px;line-height:1.5;color:var(--text);pointer-events:none;box-shadow:0 4px 14px #000a}.tip-h{color:#e5c66a;font-weight:700;font-size:13px}.tip-g{margin-top:7px;padding-top:6px;border-top:1px solid #262a30}.tip-r{display:flex;justify-content:space-between;gap:16px;font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--dim);font-weight:600;margin-bottom:2px}.tip-l.two{display:grid;grid-template-columns:1fr 1fr;column-gap:18px}.tip-sub{color:var(--dim);font-size:11px}.tag.niche{cursor:help}
+.tip{position:fixed;z-index:20;width:max-content;max-width:360px;background:#0c0d0f;border:1px solid #6b5a2a;border-radius:6px;padding:9px 12px;font-size:12.5px;line-height:1.5;color:var(--text);pointer-events:none;box-shadow:0 4px 14px #000a}.tip-h{color:#e5c66a;font-weight:700;font-size:13px}.tip-g{margin-top:7px;padding-top:6px;border-top:1px solid #262a30}.tip-r{display:flex;justify-content:space-between;gap:16px;font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--dim);font-weight:600;margin-bottom:2px}.tip-l.two{display:grid;grid-template-columns:1fr 1fr;column-gap:18px}.tip-b{display:grid;grid-template-columns:14px 1fr auto;column-gap:8px;align-items:baseline}.tip-b i{font-style:normal;color:var(--dim);font-weight:700}.tip-b>span{white-space:nowrap;text-align:right}.tag.set{cursor:help}.tip-sub{color:var(--dim);font-size:11px}.tag.niche{cursor:help}
 @media(max-width:700px){.hide-s{display:none}td,th{padding:5px 6px}}
 </style>
 </head>
@@ -101,6 +101,19 @@ function tipFor(r){
   if(r.scNote) return {title:r.sc,text:r.scNote};
   return null;
 }
+const SETS={"Tier 1":{"name":"Battlegear of Glory","pieces":["Helm","Shoulders","Breastplate","Gauntlets","Legplates","Greaves"],"bonuses":[[2,"+1% attack speed",["Battlegear of Glory 2pc"]],[3,"Intimidating Shout cooldown -30 sec"],[4,"+24 attack power, +36 more vs Humanoids",["Battlegear of Glory 4pc","Battlegear of Glory 4pc (Humanoids)"],"2pc + 4pc together"],[5,"Bloodrage cooldown -30 sec"]]},"Eskhandar set":{"name":"Spirit of Eskhandar","pieces":["Collar (Onyxia)","Pelt (Chillhowl)","Left Claw (Bandalar)","Right Claw (Sylvestris)"],"bonuses":[[2,"+30 attack power vs Humanoids",[null,"Spirit of Eskhandar 2pc (Humanoids)"]],[3,"+1% crit, doubled at Night",["Spirit of Eskhandar 3pc",null,"Spirit of Eskhandar 3pc (Night)"]],[4,"1% chance on melee hit to summon the spirit of Eskhandar for 2 min"]]},"Devilsaur set":{"name":"Devilsaur Armor","pieces":["Gauntlets","Leggings"],"bonuses":[[2,"+2% hit",["Devilsaur Armor 2pc"]]]},"Tier 0.5":{"name":"Battlegear of Heroism","pieces":["8 pieces; gauntlets, legplates and boots are listed here"],"bonuses":[[2,"+8 all resistances"],[3,"15 health per 5 sec"],[4,"Chance on melee attack to heal and gain 10 rage"],[5,"10% chance when struck to remove Disarm"],[6,"+20 Strength"]]},"The Gladiator":{"name":"The Gladiator","pieces":["Helm","Chain","Leggings","Greaves","Grips","Shoulders"],"bonuses":[[2,"Fear hit chance against you -8%"],[3,"+20 attack power"],[4,"Chance on hit for 5% attack speed for 10 sec"],[5,"+1% crit"]]},"Dal'Rend's Arms":{"name":"Dal'Rend's Arms","pieces":["Sacred Charge (main hand)","Tribal Guardian (off hand)"],"bonuses":[[2,"+50 attack power"]]}};
+function setTipFor(tag,ctx){
+  const S=SETS[tag]; if(!S) return null;
+  const dps=n=>{const e=n&&DATA.sets.find(x=>x.name===n);return e?fmt(e.v[ctx],true):null;};
+  const rows=S.bonuses.map(b=>{
+    const k=b[2]||[],parts=[];
+    if(dps(k[0]))parts.push(dps(k[0]));
+    if(dps(k[1]))parts.push(dps(k[1])+' vs Humanoids');
+    if(dps(k[2]))parts.push(dps(k[2])+' at Night');
+    return {n:b[0],text:b[1],dps:parts.join(', '),note:parts.length?b[3]:null};
+  });
+  return {title:S.name,pieces:S.pieces,rows};
+}
 let setTip=()=>{};
 function Tip(){
   const [t,st]=useState(null); setTip=st;
@@ -108,6 +121,8 @@ function Tip(){
   return h('div',{className:'tip',style:Object.assign({left:Math.max(8,Math.min(t.x,window.innerWidth-380))+'px'},t.y>window.innerHeight-280?{bottom:(window.innerHeight-t.y+10)+'px'}:{top:(t.y+14)+'px'})},
     h('div',{className:'tip-h'},t.title),
     t.text&&h('div',null,t.text),
+    t.pieces&&h('div',{className:'tip-g'},h('div',{className:'tip-r'},'Pieces'),h('div',{className:'tip-l'+(t.pieces.length>3?' two':'')},t.pieces.map(p=>h('div',{key:p},p)))),
+    t.rows&&h('div',{className:'tip-g'},h('div',{className:'tip-r'},'Bonuses',h('span',null,'DPS')),t.rows.map(b=>h('div',{key:b.n,className:'tip-b'},h('i',null,b.n),h('div',null,b.text,b.note&&h('span',{className:'tip-sub'},' '+b.note)),h('span',{className:b.dps?'pos':'tip-sub'},b.dps||'')))),
     t.groups&&!t.groups.length&&h('div',{className:'tip-sub'},'No bosses of this type in these raids'),
     t.groups&&t.groups.map(g=>h('div',{key:g.raid,className:'tip-g'},
       h('div',{className:'tip-r'},g.raid,h('span',null,g.bosses.length)),
@@ -127,7 +142,7 @@ function Slot({slot,ctx,src,niche}){
         h('td',null,h('span',{className:'rank r-'+r.rank},r.rank==='Option'?'-':r.rank)),
         h('td',null,h('a',{className:'item q'+r.q,href:ITEM_URL+r.id,target:'_blank',rel:'noopener'},r.name),
           r.sc&&h('span',{className:'tag niche',onMouseEnter:e=>{const t=tipFor(r);if(t)setTip({...t,x:e.clientX,y:e.clientY});},onMouseLeave:()=>setTip(null)},r.sc+(r.scNote&&!(r.parts||[]).some(p=>MOBTYPES.includes(p)||FAMBOSSES[p])?' · '+r.scNote:'')),
-          r.set&&h('span',{className:'tag set',title:'Set bonus not included; see Set bonuses'},r.set)),
+          r.set&&h('span',{className:'tag set',onMouseEnter:e=>{const t=setTipFor(r.set,ctx);if(t)setTip({...t,x:e.clientX,y:e.clientY});},onMouseLeave:()=>setTip(null)},r.set)),
         h('td',{className:'src hide-s'},r.src),
         h('td',{className:'n barcell'},h('i',{style:{width:r.w+'%'}}),h('b',null,fmt(r.d,twoh))),
         h('td',{className:'n '+cls(r.vsPre)},fmt(r.vsPre,true)),
