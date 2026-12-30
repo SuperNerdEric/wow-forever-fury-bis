@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Fury Warrior gear sims: WoW Forever P1</title>
+<title>Fury Warrior Best in Slot (BiS) gear: WoW Forever P1</title>
 <link rel="icon" type="image/jpeg" href="https://wow.zamimg.com/images/wow/icons/large/ability_warrior_innerrage.jpg">
 <style>
 :root{--bg:#111315;--panel:#181b1f;--line:#262a30;--text:#d6d9de;--dim:#8a919c;--acc:#c79c6e;--good:#5fbf77;--bad:#d06a6a}
@@ -167,7 +167,7 @@ function Best(){
 function App(){
   const [ctx,setCtx]=useState('cap'),[src,setSrc]=useState('all'),[niche,setNiche]=useState(true);
   return h('div',{className:'wrap'},
-    h('h1',null,'Fury Warrior gear: pre-raid vs Onyxia, Hyjal Summit, Barrow Deeps'),
+    h('h1',null,'Fury Warrior Best in Slot (BiS) gear: pre-raid vs Onyxia, Hyjal Summit, Barrow Deeps'),
     h('p',{className:'sub'},(()=>{
       const links=[['18/33/0 Fury','https://www.wowhead.com/forever/talent-calc/warrior/'+TALENTS],['wowsims/forever','https://github.com/wowsims/forever'],[SIM_COMMIT.slice(0,7),'https://github.com/wowsims/forever/commit/'+SIM_COMMIT]];
       let parts=[DATA.meta.line];
