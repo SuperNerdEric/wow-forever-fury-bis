@@ -54,7 +54,7 @@ a.item{text-decoration:none;font-weight:600}a.item:hover{text-decoration:underli
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
 <script>
 const h=React.createElement,{useState}=React;
-const WH='https://www.wowhead.com/forever/item=';
+const ITEM_URL='https://www.wowhead.com/forever/item=';
 const fmt=(x,sign)=>x==null?'':(sign&&x>0?'+':'')+x.toFixed(1);
 const cls=x=>Math.abs(x)<0.05?'zero':x>0?'pos':'neg';
 function Seg({value,set,opts}){return h('div',{className:'seg'},opts.map(([k,l])=>h('button',{key:k,className:value===k?'on':'',onClick:()=>set(k)},l)));}
@@ -81,7 +81,7 @@ function Slot({slot,ctx,src,niche}){
         h('th',{className:'n hide-s'},'Hit'))),
       h('tbody',null,rows.map(r=>h('tr',{key:r.id+'|'+(r.sc||'')},
         h('td',null,h('span',{className:'rank r-'+r.rank},r.rank==='Option'?'-':r.rank)),
-        h('td',null,h('a',{className:'item q'+r.q,href:WH+r.id,target:'_blank',rel:'noopener'},r.name),
+        h('td',null,h('a',{className:'item q'+r.q,href:ITEM_URL+r.id,target:'_blank',rel:'noopener'},r.name),
           r.sc&&h('span',{className:'tag niche',title:r.scNote||''},r.sc+(r.scNote?' · '+r.scNote:'')),
           r.set&&h('span',{className:'tag set',title:'Set bonus not included; see Set bonuses'},r.set)),
         h('td',{className:'src hide-s'},r.src),
@@ -99,7 +99,7 @@ function Best(){
   if(!DATA.best||!DATA.best.length) return null;
   return h('section',{id:'best'},h('div',{className:'shead'},h('h2',null,'Best full sets'),h('small',null,'searched with whole-set sims at real hit, so hit is only counted as far as it actually helps')),
     h('table',null,h('thead',null,h('tr',null,h('th',null,'Slot'),DATA.best.map(b=>h('th',{key:b.name},b.name+' · '+b.dps.toFixed(0)+' DPS · '+b.hit.toFixed(1)+'% hit')))),
-      h('tbody',null,DATA.bestSlots.map((s,i)=>h('tr',{key:s},h('td',{className:'src'},s),DATA.best.map(b=>{const it=b.items[i];return h('td',{key:b.name},it?h('a',{className:'item q'+it.q,href:WH+it.id,target:'_blank',rel:'noopener'},it.name):'');}))))));
+      h('tbody',null,DATA.bestSlots.map((s,i)=>h('tr',{key:s},h('td',{className:'src'},s),DATA.best.map(b=>{const it=b.items[i];return h('td',{key:b.name},it?h('a',{className:'item q'+it.q,href:ITEM_URL+it.id,target:'_blank',rel:'noopener'},it.name):'');}))))));
 }
 function App(){
   const [ctx,setCtx]=useState('cap'),[src,setSrc]=useState('all'),[niche,setNiche]=useState(true);
@@ -117,7 +117,7 @@ function App(){
 }
 ReactDOM.createRoot(document.getElementById('root')).render(h(App));
 </script>
-<script>const whTooltips={colorLinks:false,iconizeLinks:false,renameLinks:false};</script>
+<script>var whTooltips={colorLinks:false,iconizeLinks:false,renameLinks:false};</script>
 <script src="https://wow.zamimg.com/js/tooltips.js"></script>
 </body>
 </html>
