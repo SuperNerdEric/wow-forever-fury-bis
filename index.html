@@ -14,6 +14,13 @@ h1{font-size:20px;margin:0 0 4px;color:var(--acc)}
 h2{font-size:15px;margin:0;font-weight:600}
 .sub{color:var(--dim);font-size:12.5px;margin:0 0 14px}
 .sub a{color:#b9c0cb;text-decoration:underline;text-decoration-color:#4a505a}.sub a:hover{color:#fff}
+.spec{display:inline-flex;align-items:center;gap:10px;margin:6px 0 12px;padding:5px 12px 5px 6px;border:1px solid #5a4a2a;border-radius:8px;background:#1d1a14;color:var(--text);text-decoration:none}
+.spec:hover{border-color:var(--acc);background:#262015}
+.spec img{border-radius:5px;border:1px solid #000;background:#2a2f36;display:block}
+.spec span{display:flex;flex-direction:column;line-height:1.2}
+.spec small{font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--dim)}
+.spec b{font-size:14px;color:var(--acc)}
+.spec i{font-style:normal;color:var(--dim);font-size:13px;margin-left:2px}.spec:hover i{color:#fff}
 .bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:14px;align-items:center}
 .grp{display:flex;align-items:center;gap:6px}
 .grp>span{color:var(--dim);font-size:12px}
@@ -207,7 +214,10 @@ function App(){
   React.useEffect(()=>{const p=window.$WowheadPower;if(p&&p.refreshLinks)p.refreshLinks();});
   return h('div',{className:'wrap'},
     h('h1',null,'Fury Warrior Best in Slot (BiS) gear'),
-    h('p',{className:'sub'},h('a',{href:SPEC_URL,target:'_blank',rel:'noopener'},'18/33/0 Fury')),
+    h('a',{className:'spec',href:SPEC_URL,target:'_blank',rel:'noopener',title:'Open this build in the Wowhead talent calculator'},
+      h('img',{src:'https://wow.zamimg.com/images/wow/icons/medium/ability_warrior_innerrage.jpg',alt:'',width:28,height:28}),
+      h('span',null,h('small',null,'Talents'),h('b',null,'18/33/0 Fury')),
+      h('i',null,'\u2197')),
     h('div',{className:'bar'},
       h('div',{className:'grp'},h('span',null,'Hit'),h(Seg,{value:ctx,set:setCtx,opts:[['cap','Already capped'],['under','Still need hit']]})),
       h('div',{className:'grp'},h('span',null,'Show'),h(Seg,{value:src,set:setSrc,opts:[['all','All'],['pre','Pre-raid'],['ony','+ Onyxia'],['hyjal','+ Hyjal'],['bd','+ Barrow Deeps']]})),
