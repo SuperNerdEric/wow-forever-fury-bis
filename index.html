@@ -47,7 +47,7 @@ a.item{text-decoration:none;font-weight:600}a.item:hover{text-decoration:underli
 .tag.niche{border-color:#6b5a2a;color:#e5c66a}
 .tag.set{border-color:#2f5a4a;color:#7fd1b0}
 .src{color:var(--dim);font-size:12.5px}
-.src a,.meta a{color:#ffd100;text-decoration:none}.src a:hover,.meta a:hover{text-decoration:underline}.src a>span[class^="icon"],.meta a>span[class^="icon"]{display:none!important}
+.src a,.meta a{color:#ffd100;text-decoration:none}.src a.q4,.meta a.q4{color:#a335ee;font-weight:600}.src a:hover,.meta a:hover{text-decoration:underline}.src a>span[class^="icon"],.meta a>span[class^="icon"]{display:none!important}
 .pos{color:var(--good)}.neg{color:var(--bad)}.zero{color:var(--dim)}
 .barcell{position:relative}
 .barcell i{position:absolute;left:0;top:3px;bottom:3px;background:#c79c6e22;border-right:2px solid #c79c6e66}
@@ -168,10 +168,10 @@ const ITEM_SRC={12640:"spell=16729",22384:"spell=27830",252483:"spell=1255015",1
 12548:"quest=4363",13209:"quest=5213",15806:"quest=5384",13965:"quest=5102",13959:"quest=5081",18404:"quest=7496",22317:"object=181074",
 226857:"npc=230319",226859:"npc=230319",226861:"npc=230319",19103:"npc=13219",19107:"quest=8271",22672:"npc=14753",22651:"npc=14754",279517:"?Steelbark Ancient"};
 // Extra links shown after an item's source: other steps of its quest chain, a guide.
-const SRC_EXTRA={276786:[["Sonya's Darkened Glaive","item=269027/sonyas-darkened-glaive"],["guide","guide/quel-shalla-secret-walkthrough"]]};
+const SRC_EXTRA={276786:[["Sonya's Darkened Glaive","item=269027/sonyas-darkened-glaive","q4"],["guide","guide/quel-shalla-secret-walkthrough"]]};
 function srcNode(r){
   const x=SRC_EXTRA[r.id]; if(!x) return srcMain(r);
-  return [].concat(srcMain(r),x.flatMap(([t,u],i)=>[' \u00b7 ',h('a',{key:'x'+i,href:WHF+u,target:'_blank',rel:'noopener','data-wh-icon-added':'true'},t)]));
+  return [].concat(srcMain(r),x.flatMap(([t,u,q],i)=>[' \u00b7 ',h('a',{key:'x'+i,className:q,href:WHF+u,target:'_blank',rel:'noopener','data-wh-icon-added':'true'},t)]));
 }
 function srcMain(r){
   const label=srcOf(r),m=label.match(/^(.*?: )?(.*?)( \(.*\))?$/);
