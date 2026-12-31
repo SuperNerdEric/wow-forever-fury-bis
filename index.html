@@ -206,7 +206,7 @@ function App(){
   // Wowhead's script adds the item icons; rows drawn after a filter change need it run again.
   React.useEffect(()=>{const p=window.$WowheadPower;if(p&&p.refreshLinks)p.refreshLinks();});
   return h('div',{className:'wrap'},
-    h('h1',null,'Fury Warrior Best in Slot (BiS) gear: pre-raid vs Onyxia, Hyjal Summit, Barrow Deeps'),
+    h('h1',null,'Fury Warrior Best in Slot (BiS) gear'),
     h('p',{className:'sub'},h('a',{href:SPEC_URL,target:'_blank',rel:'noopener'},'18/33/0 Fury')),
     h('div',{className:'bar'},
       h('div',{className:'grp'},h('span',null,'Hit'),h(Seg,{value:ctx,set:setCtx,opts:[['cap','Already capped'],['under','Still need hit']]})),
