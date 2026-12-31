@@ -167,7 +167,13 @@ const SRC_LINK={"Emperor Thaurissan":"npc=9019","Gerstahn":"npc=9018","Gorosh th
 const ITEM_SRC={12640:"spell=16729",22384:"spell=27830",252483:"spell=1255015",15062:"spell=19097",15063:"spell=19084",19049:"spell=23704",252484:"spell=1255014",
 12548:"quest=4363",13209:"quest=5213",15806:"quest=5384",13965:"quest=5102",13959:"quest=5081",18404:"quest=7496",22317:"object=181074",
 226857:"npc=230319",226859:"npc=230319",226861:"npc=230319",19103:"npc=13219",19107:"quest=8271",22672:"npc=14753",22651:"npc=14754",279517:"?Steelbark Ancient"};
+// Extra links shown after an item's source: other steps of its quest chain, a guide.
+const SRC_EXTRA={276786:[["Sonya's Darkened Glaive","item=269027/sonyas-darkened-glaive"],["guide","guide/quel-shalla-secret-walkthrough"]]};
 function srcNode(r){
+  const x=SRC_EXTRA[r.id]; if(!x) return srcMain(r);
+  return [].concat(srcMain(r),x.flatMap(([t,u],i)=>[' \u00b7 ',h('a',{key:'x'+i,href:WHF+u,target:'_blank',rel:'noopener','data-wh-icon-added':'true'},t)]));
+}
+function srcMain(r){
   const label=srcOf(r),m=label.match(/^(.*?: )?(.*?)( \(.*\))?$/);
   const t=ITEM_SRC[r.id]||SRC_LINK[m[2]]||(m[1]?null:SRC_LINK[label]);
   if(!t) return label;
