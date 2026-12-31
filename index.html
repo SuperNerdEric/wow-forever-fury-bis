@@ -40,6 +40,7 @@ a.item{text-decoration:none;font-weight:600}a.item:hover{text-decoration:underli
 .tag.niche{border-color:#6b5a2a;color:#e5c66a}
 .tag.set{border-color:#2f5a4a;color:#7fd1b0}
 .src{color:var(--dim);font-size:12.5px}
+.src a,.meta a{color:#ffd100;text-decoration:none}.src a:hover,.meta a:hover{text-decoration:underline}
 .pos{color:var(--good)}.neg{color:var(--bad)}.zero{color:var(--dim)}
 .barcell{position:relative}
 .barcell i{position:absolute;left:0;top:3px;bottom:3px;background:#c79c6e22;border-right:2px solid #c79c6e66}
@@ -149,6 +150,24 @@ function Tip(){
       h('div',{className:'tip-l'+(g.bosses.length>3?' two':'')},g.bosses.map(b=>h('div',{key:b[0]},b[0],b[2]&&h('span',{className:'tip-sub'},' '+b[2])))))));
 }
 const srcOf=r=>r.src.replace(/^(.+): \1(?= |$)/,'$1');
+// Where each source lives on Wowhead. Keys are the boss/quest/vendor part of the source label; values are Wowhead
+// paths, or '?name' for a Wowhead search where the page id isn't known. ITEM_SRC overrides by item id.
+const WHF='https://www.wowhead.com/forever/';
+const SRC_LINK={"Emperor Thaurissan":"npc=9019","Gerstahn":"npc=9018","Gorosh the Dervish":"npc=9027","Hurley Blackbreath":"npc=9537","Warder Stilgiss":"npc=9041","King Gordok":"npc=11501","Prince Tortheldrin":"npc=11486","Zevrim Thornhoof":"npc=11490","Goraluk Anvilcrack":"npc=10899","Overlord Wyrmthalak":"npc=9568","Vosh'gajin":"npc=9236","Darkmaster Gandling":"npc=1853","Kirtonos":"npc=10506","Ras Frostwhisper":"npc=10508","Baron Rivendare":"npc=10440","Timmy the Cruel":"npc=10808","General Drakkisath":"npc=10363","Lord Valthalak":"npc=16042","Pyroguard Emberseer":"npc=9816","Rend Blackhand":"npc=10429","Onyxia":"npc=10184",
+"Bandalar":"npc=249790","Ancient of Decay":"npc=250076","Time-Lost Battalion":"npc=250081","Sylvestris Dusksong":"npc=257638","Elder Minderel":"npc=253861","Tracker Stillwind":"npc=250074","Old Gloomlurker":"npc=250070","Anara Chillwind":"npc=249787","The Wild King":"npc=250079","Chillhowl":"npc=259867",
+"Gharalis the Abyssal":"?Gharalis the Abyssal","Kathris the Haunted":"?Kathris","Council of Thorns":"?Mave Whisperwind","Nythus the Dreambound":"?Nythus the Dreambound","Amethrax":"?Amethrax","Del'lynar Songwood":"?Del'lynar Songwood","Elder Tangleclaw":"?Elder Tangleclaw","Khalith the Dreadspinner":"?Khalith the Dreadspinner","Ravus and Darlissa":"?Darlissa","Sonya Darkhallow":"?Sonya Darkhallow","Umbrinoth":"?Umbrinoth","Well of Sorrow":"?Well of Sorrow","Thunderhoof":"?Thunderhoof",
+"In Dreams":"quest=5944","Voodoo Feathers":"quest=8425","Falrin's Vendetta":"quest=8949","Your Final Reward":"quest=89053","Creeg Bothunk":"npc=263570","Pix Xizzix":"npc=227853","Alterac Valley":"npc=13217","Arathi Basin":"npc=14753","Darkmoon Elementals Deck":"quest=7929","Darkmoon Faire":"quest=7981"};
+const ITEM_SRC={12640:"spell=16729",22384:"spell=27830",252483:"spell=1255015",15062:"spell=19097",15063:"spell=19084",19049:"spell=23704",252484:"spell=1255014",
+12548:"quest=4363",13209:"quest=5213",15806:"quest=5384",13965:"quest=5102",13959:"quest=5081",18404:"quest=7496",22317:"object=181074",
+226857:"npc=230319",226859:"npc=230319",226861:"npc=230319",19103:"npc=13219",19107:"quest=8271",22672:"npc=14753",22651:"npc=14754",279517:"?Steelbark Ancient"};
+function srcNode(r){
+  const label=srcOf(r),m=label.match(/^(.*?: )?(.*?)( \(.*\))?$/);
+  const t=ITEM_SRC[r.id]||SRC_LINK[m[2]]||(m[1]?null:SRC_LINK[label]);
+  if(!t) return label;
+  const url=WHF+(t[0]==='?'?'search?q='+encodeURIComponent(t.slice(1)):t);
+  const whole=!m[1]&&ITEM_SRC[r.id]&&!/^(Blacksmithing|Leatherworking)/.test(label);
+  return whole?h('a',{href:url,target:'_blank',rel:'noopener'},label):[m[1]||'',h('a',{key:'a',href:url,target:'_blank',rel:'noopener'},m[2]),m[3]||''];
+}
 function Slot({slot,ctx,src,niche}){
   const rows=visibleRows(slot,ctx,src,niche);
   const twoh=slot.key==='2h';
@@ -164,8 +183,8 @@ function Slot({slot,ctx,src,niche}){
         h('td',null,h('a',{className:'item q'+r.q,href:ITEM_URL+r.id,target:'_blank',rel:'noopener'},r.name),
           r.sc&&h('span',{className:'tag niche',...tipProps(()=>tipFor(r))},r.sc+(r.scNote&&!(r.parts||[]).some(p=>MOBTYPES.includes(p)||FAMBOSSES[p])?' · '+r.scNote:'')),
           r.set&&h('span',{className:'tag set',...tipProps(()=>setTipFor(r.set,ctx))},r.set),
-          h('div',{className:'meta'},srcOf(r)+(r.hit?' · '+r.hit.toFixed(1)+'% hit':''))),
-        h('td',{className:'src hide-s'},srcOf(r)),
+          h('div',{className:'meta'},srcNode(r),r.hit?' · '+r.hit.toFixed(1)+'% hit':'')),
+        h('td',{className:'src hide-s'},srcNode(r)),
         h('td',{className:'n barcell'},h('i',{style:{width:r.w+'%'}}),h('b',null,fmt(r.d,twoh))),
         h('td',{className:'n '+cls(r.vsPre)},fmt(r.vsPre,true)),
         h('td',{className:'n src hide-s'},r.hit?r.hit.toFixed(1)+'%':''))))),
