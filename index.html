@@ -48,7 +48,17 @@ a.item{text-decoration:none;font-weight:600}a.item:hover{text-decoration:underli
 .notes{color:var(--dim);font-size:12.5px;margin-top:30px;border-top:1px solid var(--line);padding-top:12px}
 .notes li{margin:3px 0}
 .tip{position:fixed;z-index:20;width:max-content;max-width:360px;background:#0c0d0f;border:1px solid #6b5a2a;border-radius:6px;padding:9px 12px;font-size:12.5px;line-height:1.5;color:var(--text);pointer-events:none;box-shadow:0 4px 14px #000a}.tip-h{color:#e5c66a;font-weight:700;font-size:13px}.tip-g{margin-top:7px;padding-top:6px;border-top:1px solid #262a30}.tip-r{display:flex;justify-content:space-between;gap:16px;font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--dim);font-weight:600;margin-bottom:2px}.tip-l.two{display:grid;grid-template-columns:1fr 1fr;column-gap:18px}.tip-b{display:grid;grid-template-columns:14px 1fr auto;column-gap:8px;align-items:baseline}.tip-b i{font-style:normal;color:var(--dim);font-weight:700}.tip-b>span{white-space:nowrap;text-align:right}.tag.set{cursor:help}.tip-sub{color:var(--dim);font-size:11px}.tag.niche{cursor:help}
-@media(max-width:700px){.hide-s{display:none}.wrap td,.wrap th{padding:5px 6px}}
+.meta{display:none}
+.tip{max-width:min(360px,calc(100vw - 16px))}
+@media(max-width:700px){.hide-s{display:none}.wrap td,.wrap th{padding:6px 6px}
+.wrap{padding:14px 10px 50px}h1{font-size:17px}
+.meta{display:block;color:var(--dim);font-size:12px;margin-top:2px}
+.rank{min-width:38px;padding:2px 4px}
+.bar{flex-wrap:nowrap;overflow-x:auto;gap:14px;padding:8px 10px;margin:0 -10px;scrollbar-width:none}.bar::-webkit-scrollbar{display:none}.grp{flex:none}.grp>span{white-space:nowrap}.seg button{padding:7px 9px;white-space:nowrap}
+.wrap a.item{margin-right:6px}.tag{padding:3px 8px;margin:2px 6px 2px 0}
+.nav{gap:8px 14px;font-size:13.5px}
+.shead{flex-wrap:wrap;gap:2px 10px}
+.best th{white-space:normal}.best td,.best th{vertical-align:top}}
 </style>
 </head>
 <body>
@@ -122,10 +132,13 @@ function setTipFor(tag,ctx){
   return {title:S.name,pieces:S.pieces,rows};
 }
 let setTip=()=>{};
+// Hover opens a tag's tooltip with a mouse; a tap opens it on a phone, and a tap anywhere else or a scroll closes it.
+const tipProps=get=>{const open=e=>{const t=get();if(!t)return;const b=e.currentTarget.getBoundingClientRect();setTip({...t,x:e.clientX||b.left,y:e.clientY||b.bottom});};return {onMouseEnter:open,onMouseLeave:()=>setTip(null),onClick:e=>{e.stopPropagation();open(e);},tabIndex:0,role:'button'};};
 function Tip(){
   const [t,st]=useState(null); setTip=st;
+  React.useEffect(()=>{const c=()=>st(null);document.addEventListener('click',c);window.addEventListener('scroll',c,{passive:true});return()=>{document.removeEventListener('click',c);window.removeEventListener('scroll',c);};},[]);
   if(!t) return null;
-  return h('div',{className:'tip',style:Object.assign({left:Math.max(8,Math.min(t.x,window.innerWidth-380))+'px'},t.y>window.innerHeight-280?{bottom:(window.innerHeight-t.y+10)+'px'}:{top:(t.y+14)+'px'})},
+  return h('div',{className:'tip',style:Object.assign({left:Math.max(8,Math.min(t.x,window.innerWidth-372))+'px'},t.y>window.innerHeight-280?{bottom:(window.innerHeight-t.y+10)+'px'}:{top:(t.y+14)+'px'})},
     h('div',{className:'tip-h'},t.title),
     t.text&&h('div',null,t.text),
     t.pieces&&h('div',{className:'tip-g'},h('div',{className:'tip-r'},'Pieces'),h('div',{className:'tip-l'+(t.pieces.length>3?' two':'')},t.pieces.map(p=>h('div',{key:p},p)))),
@@ -135,6 +148,7 @@ function Tip(){
       h('div',{className:'tip-r'},g.raid,h('span',null,g.bosses.length)),
       h('div',{className:'tip-l'+(g.bosses.length>3?' two':'')},g.bosses.map(b=>h('div',{key:b[0]},b[0],b[2]&&h('span',{className:'tip-sub'},' '+b[2])))))));
 }
+const srcOf=r=>r.src.replace(/^(.+): \1(?= |$)/,'$1');
 function Slot({slot,ctx,src,niche}){
   const rows=visibleRows(slot,ctx,src,niche);
   const twoh=slot.key==='2h';
@@ -148,9 +162,10 @@ function Slot({slot,ctx,src,niche}){
       h('tbody',null,rows.map(r=>h('tr',{key:r.id+'|'+(r.sc||'')},
         h('td',null,h('span',{className:'rank r-'+r.rank},r.rank==='Option'?'-':r.rank)),
         h('td',null,h('a',{className:'item q'+r.q,href:ITEM_URL+r.id,target:'_blank',rel:'noopener'},r.name),
-          r.sc&&h('span',{className:'tag niche',onMouseEnter:e=>{const t=tipFor(r);if(t)setTip({...t,x:e.clientX,y:e.clientY});},onMouseLeave:()=>setTip(null)},r.sc+(r.scNote&&!(r.parts||[]).some(p=>MOBTYPES.includes(p)||FAMBOSSES[p])?' · '+r.scNote:'')),
-          r.set&&h('span',{className:'tag set',onMouseEnter:e=>{const t=setTipFor(r.set,ctx);if(t)setTip({...t,x:e.clientX,y:e.clientY});},onMouseLeave:()=>setTip(null)},r.set)),
-        h('td',{className:'src hide-s'},r.src.replace(/^(.+): \1(?= |$)/,'$1')),
+          r.sc&&h('span',{className:'tag niche',...tipProps(()=>tipFor(r))},r.sc+(r.scNote&&!(r.parts||[]).some(p=>MOBTYPES.includes(p)||FAMBOSSES[p])?' · '+r.scNote:'')),
+          r.set&&h('span',{className:'tag set',...tipProps(()=>setTipFor(r.set,ctx))},r.set),
+          h('div',{className:'meta'},srcOf(r)+(r.hit?' · '+r.hit.toFixed(1)+'% hit':''))),
+        h('td',{className:'src hide-s'},srcOf(r)),
         h('td',{className:'n barcell'},h('i',{style:{width:r.w+'%'}}),h('b',null,fmt(r.d,twoh))),
         h('td',{className:'n '+cls(r.vsPre)},fmt(r.vsPre,true)),
         h('td',{className:'n src hide-s'},r.hit?r.hit.toFixed(1)+'%':''))))),
@@ -163,7 +178,7 @@ function Sets({ctx}){
 }
 function Best(){
   if(!DATA.best||!DATA.best.length) return null;
-  return h('section',{id:'best'},h('div',{className:'shead'},h('h2',null,'Best full sets'),h('small',null,'searched with whole-set sims at real hit, so hit is only counted as far as it actually helps')),
+  return h('section',{id:'best',className:'best'},h('div',{className:'shead'},h('h2',null,'Best full sets'),h('small',null,'searched with whole-set sims at real hit, so hit is only counted as far as it actually helps')),
     h('table',null,h('thead',null,h('tr',null,h('th',null,'Slot'),DATA.best.map(b=>h('th',{key:b.name},b.name+' · '+b.dps.toFixed(0)+' DPS · '+b.hit.toFixed(1)+'% hit')))),
       h('tbody',null,DATA.bestSlots.map((s,i)=>h('tr',{key:s},h('td',{className:'src'},s),DATA.best.map(b=>{const it=b.items[i];return h('td',{key:b.name},it?h('a',{className:'item q'+it.q,href:ITEM_URL+it.id,target:'_blank',rel:'noopener'},it.name):'');}))))));
 }
