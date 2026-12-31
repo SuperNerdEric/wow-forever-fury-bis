@@ -47,7 +47,7 @@ a.item{text-decoration:none;font-weight:600}a.item:hover{text-decoration:underli
 .tag.niche{border-color:#6b5a2a;color:#e5c66a}
 .tag.set{border-color:#2f5a4a;color:#7fd1b0}
 .src{color:var(--dim);font-size:12.5px}
-.src a,.meta a{color:#ffd100;text-decoration:none}.src a:hover,.meta a:hover{text-decoration:underline}
+.src a,.meta a{color:#ffd100;text-decoration:none}.src a:hover,.meta a:hover{text-decoration:underline}.src a>span[class^="icon"],.meta a>span[class^="icon"]{display:none!important}
 .pos{color:var(--good)}.neg{color:var(--bad)}.zero{color:var(--dim)}
 .barcell{position:relative}
 .barcell i{position:absolute;left:0;top:3px;bottom:3px;background:#c79c6e22;border-right:2px solid #c79c6e66}
@@ -173,7 +173,7 @@ function srcNode(r){
   if(!t) return label;
   const url=WHF+(t[0]==='?'?'search?q='+encodeURIComponent(t.slice(1)):t);
   const whole=!m[1]&&ITEM_SRC[r.id]&&!/^(Blacksmithing|Leatherworking)/.test(label);
-  return whole?h('a',{href:url,target:'_blank',rel:'noopener'},label):[m[1]||'',h('a',{key:'a',href:url,target:'_blank',rel:'noopener'},m[2]),m[3]||''];
+  return whole?h('a',{href:url,target:'_blank',rel:'noopener','data-wh-icon-added':'true'},label):[m[1]||'',h('a',{key:'a',href:url,target:'_blank',rel:'noopener','data-wh-icon-added':'true'},m[2]),m[3]||''];
 }
 function Slot({slot,ctx,src,niche}){
   const rows=visibleRows(slot,ctx,src,niche);
