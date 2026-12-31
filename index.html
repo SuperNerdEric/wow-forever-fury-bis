@@ -207,11 +207,7 @@ function App(){
   React.useEffect(()=>{const p=window.$WowheadPower;if(p&&p.refreshLinks)p.refreshLinks();});
   return h('div',{className:'wrap'},
     h('h1',null,'Fury Warrior Best in Slot (BiS) gear: pre-raid vs Onyxia, Hyjal Summit, Barrow Deeps'),
-    h('p',{className:'sub'},(()=>{
-      const links=[['18/33/0 Fury',SPEC_URL],['wowsims/forever','https://github.com/wowsims/forever'],[SIM_COMMIT.slice(0,7),'https://github.com/wowsims/forever/commit/'+SIM_COMMIT]];
-      let parts=[DATA.meta.line];
-      links.forEach(([t,u],i)=>{parts=parts.flatMap(x=>{if(typeof x!=='string'||!x.includes(t))return [x];const j=x.indexOf(t);return [x.slice(0,j),h('a',{key:i,href:u,target:'_blank',rel:'noopener'},t),x.slice(j+t.length)];});});
-      return parts;})()),
+    h('p',{className:'sub'},h('a',{href:SPEC_URL,target:'_blank',rel:'noopener'},'18/33/0 Fury')),
     h('div',{className:'bar'},
       h('div',{className:'grp'},h('span',null,'Hit'),h(Seg,{value:ctx,set:setCtx,opts:[['cap','Already capped'],['under','Still need hit']]})),
       h('div',{className:'grp'},h('span',null,'Show'),h(Seg,{value:src,set:setSrc,opts:[['all','All'],['pre','Pre-raid'],['ony','+ Onyxia'],['hyjal','+ Hyjal'],['bd','+ Barrow Deeps']]})),
@@ -219,7 +215,13 @@ function App(){
     h('div',{className:'nav'},DATA.slots.map(s=>h('a',{key:s.key,href:'#'+s.key},s.name)),h('a',{href:'#sets'},'Set bonuses'),DATA.best&&DATA.best.length?h('a',{href:'#best'},'Best sets'):null),
     DATA.slots.map(s=>h(Slot,{key:s.key,slot:s,ctx,src,niche})),
     h(Sets,{ctx}),h(Best),
-    h(Tip),h('div',{className:'notes'},h('ul',null,DATA.meta.notes.map((n,i)=>h('li',{key:i},n)))));
+    h(Tip),h('div',{className:'notes'},h('ul',null,DATA.meta.notes.map((n,i)=>h('li',{key:i},n))),
+      // The sim setup line; the spec part of it is the link at the top of the page.
+      h('p',{className:'sub',style:{margin:'12px 0 0'}},(()=>{
+        const links=[['wowsims/forever','https://github.com/wowsims/forever'],[SIM_COMMIT.slice(0,7),'https://github.com/wowsims/forever/commit/'+SIM_COMMIT]];
+        let parts=[DATA.meta.line.replace('18/33/0 Fury, ','')];
+        links.forEach(([t,u],i)=>{parts=parts.flatMap(x=>{if(typeof x!=='string'||!x.includes(t))return [x];const j=x.indexOf(t);return [x.slice(0,j),h('a',{key:i,href:u,target:'_blank',rel:'noopener'},t),x.slice(j+t.length)];});});
+        return parts;})())));
 }
 ReactDOM.createRoot(document.getElementById('root')).render(h(App));
 </script>
