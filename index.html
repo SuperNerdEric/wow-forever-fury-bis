@@ -56,7 +56,6 @@ a.item{text-decoration:none;font-weight:600}a.item:hover{text-decoration:underli
 .notes{color:var(--dim);font-size:12.5px;margin-top:30px;border-top:1px solid var(--line);padding-top:12px}
 .notes li{margin:3px 0}
 .tip{position:fixed;z-index:20;width:max-content;max-width:360px;background:#0c0d0f;border:1px solid #6b5a2a;border-radius:6px;padding:9px 12px;font-size:12.5px;line-height:1.5;color:var(--text);pointer-events:none;box-shadow:0 4px 14px #000a}.tip-h{color:#e5c66a;font-weight:700;font-size:13px}.tip-g{margin-top:7px;padding-top:6px;border-top:1px solid #262a30}.tip-r{display:flex;justify-content:space-between;gap:16px;font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--dim);font-weight:600;margin-bottom:2px}.tip-l.two{display:grid;grid-template-columns:1fr 1fr;column-gap:18px}.tip-b{display:grid;grid-template-columns:14px 1fr auto;column-gap:8px;align-items:baseline}.tip-b i{font-style:normal;color:var(--dim);font-weight:700}.tip-b>span{white-space:nowrap;text-align:right}.tag.set{cursor:help}.tip-sub{color:var(--dim);font-size:11px}.tag.niche{cursor:help}
-.help{cursor:help;display:inline-flex;align-items:center;gap:5px}.help i{font-style:normal;font-size:10px;font-weight:700;width:14px;height:14px;line-height:13px;text-align:center;border:1px solid #4a505a;border-radius:50%;color:var(--dim)}.help:hover i{color:#fff;border-color:#8a919c}
 .meta{display:none}
 .tip{max-width:min(360px,calc(100vw - 16px))}
 @media(max-width:700px){.hide-s{display:none}.wrap td,.wrap th{padding:6px 6px}
@@ -80,7 +79,7 @@ const h=React.createElement,{useState}=React;
 const ITEM_URL='https://www.wowhead.com/forever/item=';
 const fmt=(x,sign)=>x==null?'':(sign&&x>0?'+':'')+x.toFixed(1);
 const cls=x=>Math.abs(x)<0.05?'zero':x>0?'pos':'neg';
-function Seg({value,set,opts}){return h('div',{className:'seg'},opts.map(([k,l])=>h('button',{key:k,className:value===k?'on':'',onClick:()=>set(k)},l)));}
+function Seg({value,set,opts}){return h('div',{className:'seg'},opts.map(([k,l,tip])=>{const t=tip?tipProps(()=>tip):{};return h('button',{key:k,className:value===k?'on':'',onMouseEnter:t.onMouseEnter,onMouseLeave:t.onMouseLeave,onClick:e=>{set(k);if(t.onClick)t.onClick(e);}},l);}));}
 function rankOf(gap,T){return gap<=T[1]?'Great':gap<=T[2]?'Good':'Option';}
 function visibleRows(slot,ctx,src,niche){
   const rows=slot.rows.filter(r=>(src==='all'||r.grp==='pre'||r.grp===src)&&(niche||!r.sc)&&(slot.key==='2h'||r.v[ctx]>0.05)).map(r=>({...r,d:r.v[ctx]})).sort((a,b)=>b.d-a.d);
@@ -227,10 +226,9 @@ function dropHash(){
   const el=document.getElementById(location.hash.slice(1)); if(el) el.scrollIntoView();
   history.replaceState(null,'',location.pathname+location.search);
 }
-const HIT_TIP={title:'Hit on an item is worth\u2026',text:[
-  h('div',{key:1,className:'tip-g'},h('b',null,'Already capped'),h('div',null,'Your other gear is past the special-attack hit cap. Item hit only helps white swings: about 0.6 DPS per 0.1%.')),
-  h('div',{key:2,className:'tip-g'},h('b',null,'Still need hit'),h('div',null,'You are under the cap. Item hit counts in full: about 1.6 DPS per 0.1%.')),
-  h('div',{key:3,className:'tip-g tip-sub'},'Items without hit score the same in both. Most characters sit in between.')]};
+const HIT_TIPS={
+  cap:{title:'Already capped',text:[h('div',{key:1},'Your other gear is past the special-attack hit cap. Hit on an item only helps white swings: about 0.6 DPS per 0.1%.')]},
+  under:{title:'Still need hit',text:[h('div',{key:1},'You are under the special-attack hit cap. Hit on an item counts in full: about 1.6 DPS per 0.1%.')]}};
 function App(){
   React.useEffect(dropHash,[]);
   const [ctx,setCtx]=useState('cap'),[src,setSrc]=useState('all'),[niche,setNiche]=useState(true);
@@ -243,7 +241,7 @@ function App(){
       h('span',null,h('small',null,'Talents'),h('b',null,'18/33/0 Fury')),
       h('i',null,'\u2197')),
     h('div',{className:'bar'},
-      h('div',{className:'grp'},h('span',{className:'help',...tipProps(()=>HIT_TIP)},'Hit',h('i',null,'?')),h(Seg,{value:ctx,set:setCtx,opts:[['cap','Already capped'],['under','Still need hit']]})),
+      h('div',{className:'grp'},h('span',null,'Hit'),h(Seg,{value:ctx,set:setCtx,opts:[['cap','Already capped',HIT_TIPS.cap],['under','Still need hit',HIT_TIPS.under]]})),
       h('div',{className:'grp'},h('span',null,'Show'),h(Seg,{value:src,set:setSrc,opts:[['all','All'],['pre','Pre-raid'],['ony','+ Onyxia'],['hyjal','+ Hyjal'],['bd','+ Barrow Deeps']]})),
       h('div',{className:'grp'},h('span',null,'Situational rows'),h(Seg,{value:niche?'y':'n',set:v=>setNiche(v==='y'),opts:[['y','On'],['n','Off']]}))),
     h('div',{className:'nav',onClick:jump},DATA.slots.map(s=>h('a',{key:s.key,href:'#'+s.key},s.name)),h('a',{href:'#sets'},'Set bonuses'),DATA.best&&DATA.best.length?h('a',{href:'#best'},'Best sets'):null),
